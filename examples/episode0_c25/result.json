@@ -1,0 +1,16 @@
+{
+  "steps": 1200,
+  "peak_cube_z": 0.27639686505629496,
+  "lift_m": 0.20239686505629495,
+  "final_xyz": [
+    -0.33649290868565535,
+    0.5121355467844851,
+    0.0779650361752586
+  ],
+  "plate_distance_m": 0.008432215389280165,
+  "left_contact_frames": 340,
+  "right_contact_frames": 285,
+  "both_frames": 51,
+  "placed": true,
+  "median_policy_s": 0.10679768095724285
+}
