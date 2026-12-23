@@ -1,10 +1,7 @@
 from sim import *
 class Calibrated(Scene):
     def __init__(self):
-        self.m=mj.MjModel.from_xml_path(str(ROOT/'calibrated.xml'))
-        self.d=mj.MjData(self.m)
-        self.renderer=None
-        self.reset()
+        super().__init__('calibrated')
 if __name__=='__main__':
     e=Calibrated()
     q=np.load(ROOT/'episode0.npz')['q']

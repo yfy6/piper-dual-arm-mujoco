@@ -32,6 +32,12 @@ inference/
 GPU=0 CHECKPOINT="$PWD/9999" bash run_policy.sh --chunk 25 --steps 1200 --seed 0
 ```
 
+默认使用 `sim/calibrated.xml`，与已存档的两轮实验一致。要用 STL 分段夹指和圆形盘底进行**新的闭环实验**，执行以下命令。场景选择会写入本轮的 `config.json`，不同接触模型的结果应分别报告。
+
+```bash
+GPU=0 CHECKPOINT="$PWD/9999" bash run_policy.sh --scene refined --chunk 25 --steps 1200 --seed 0
+```
+
 每次运行新建 `runs/c25_日期_时间/`。可以用 `--run my_test` 指定未使用过的名称。运行脚本使用本目录下的 openpi 环境，也可用 POLICY_PYTHON 指定已有推理环境的 Python。若需重跑 10 步对照，改用 `--chunk 10`。默认英文任务由 ../sim/sim.py 定义。
 
 `policy.mp4` 按决策频率记录图像，左为主相机，右上左腕，右下右腕。每次模型调用时仿真暂停。trace.npz 包含完整预测 plans、发送目标 targets、执行前观测 state、执行后物理状态 qpos、指垫接触 contact（左、右）及策略调用耗时 seconds。控制器会将目标限制在仿真关节范围内。

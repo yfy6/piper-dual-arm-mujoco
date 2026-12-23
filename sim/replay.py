@@ -4,8 +4,9 @@ import argparse,subprocess,json
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--video',action='store_true')
+    parser.add_argument('--scene', choices=('scene', 'calibrated', 'refined'), default='scene')
     args=parser.parse_args()
-    e=Scene()
+    e=Scene(args.scene)
     data=np.load(ROOT/'episode0.npz')['action']
     movie=None
     if args.video:
@@ -34,7 +35,7 @@ def main():
                     Image.fromarray(frame).save(ROOT/f'view_{i}.jpg',quality=96)
         for _ in range(30): e.step(data[-1])
         dist=np.linalg.norm(e.d.qpos[:2]-e.d.body('plate').xpos[:2])
-        report=dict(steps=len(data),peak_center_z=max(t['xyz'][2] for t in log),plate_error_m=float(dist),final_center=e.d.qpos[:3].tolist(),purple_center=e.d.qpos[7:10].tolist())
+        report=dict(scene=args.scene,steps=len(data),peak_center_z=max(t['xyz'][2] for t in log),plate_error_m=float(dist),final_center=e.d.qpos[:3].tolist(),purple_center=e.d.qpos[7:10].tolist())
         print(report)
         assert log[390]['contact']==['right'] and log[503]['contact']==['left','right'] and log[560]['contact']==['left']
         assert dist<.045 and .075<e.d.qpos[2]<.081 and np.linalg.norm(e.d.qvel[:3])<.005

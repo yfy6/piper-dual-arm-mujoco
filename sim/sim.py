@@ -11,8 +11,10 @@ ROOT=Path(__file__).resolve().parent
 PROMPT='Pick up the blue cube with the right arm, hand it over to the left arm, and place it on the plate with the left arm.'
 CAMS=['cam_high','cam_left_wrist','cam_right_wrist']
 class Scene:
-    def __init__(self):
-        self.m=mj.MjModel.from_xml_path(str(ROOT/'scene.xml'))
+    def __init__(self, scene='scene'):
+        if scene not in ('scene', 'calibrated', 'refined'):
+            raise ValueError(f'Unknown scene: {scene}')
+        self.m=mj.MjModel.from_xml_path(str(ROOT/f'{scene}.xml'))
         self.d=mj.MjData(self.m)
         self.renderer=None
         self.reset()

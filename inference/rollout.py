@@ -3,8 +3,7 @@ import os,argparse,time,json,subprocess
 from pathlib import Path
 import numpy as np
 from PIL import Image
-from camera_test import Calibrated
-from sim import CAMS,PROMPT
+from sim import CAMS, PROMPT, Scene
 import jax
 from piper_config import PIPER
 from openpi.policies import policy_config
@@ -13,6 +12,7 @@ parser.add_argument('--chunk',type=int,default=25,choices=range(1,51))
 parser.add_argument('--steps',type=int,default=1200)
 parser.add_argument('--run',default=None)
 parser.add_argument('--seed',type=int,default=0)
+parser.add_argument('--scene', choices=('calibrated', 'refined'), default='calibrated')
 args=parser.parse_args()
 if args.run is None:
     args.run=f"c{args.chunk}_{time.strftime('%Y%m%d_%H%M%S')}"
@@ -24,7 +24,7 @@ assert c.data.default_prompt==PROMPT
 print('Loading 9999',PROMPT,flush=True)
 model=policy_config.create_trained_policy(c,Path(os.getenv('CHECKPOINT','9999')).resolve(),sample_kwargs={'num_steps':10})
 model._rng=jax.random.key(args.seed)
-env=Calibrated()
+env=Scene(args.scene)
 out=Path('runs')/args.run
 out.mkdir(parents=True,exist_ok=False)
 (out/'config.json').write_text(json.dumps(dict(**vars(args),prompt=PROMPT,checkpoint='9999',fps=30),indent=2))
