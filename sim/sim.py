@@ -1,6 +1,7 @@
 """Headless MuJoCo environment. q = [left joints, width, right joints, width]."""
 import os
 import sys
+import xml.etree.ElementTree as ET
 if sys.platform.startswith('linux') and not os.environ.get('DISPLAY'):
     os.environ.setdefault('MUJOCO_GL','osmesa')
 from pathlib import Path
@@ -10,11 +11,24 @@ from PIL import Image
 ROOT=Path(__file__).resolve().parent
 PROMPT='Pick up the blue cube with the right arm, hand it over to the left arm, and place it on the plate with the left arm.'
 CAMS=['cam_high','cam_left_wrist','cam_right_wrist']
+def load_model(tree):
+    """Resolve assets in Python, including Windows paths outside the ANSI code page."""
+    meshdir = tree.find('compiler').get('meshdir', '')
+    assets = {}
+    for tag in ('mesh', 'texture'):
+        for asset in tree.findall(f'asset/{tag}[@file]'):
+            name = asset.get('file')
+            path = ROOT / (meshdir if tag == 'mesh' else '') / name
+            assets[path.relative_to(ROOT).as_posix()] = path.read_bytes()
+    xml = ET.tostring(tree.getroot(), encoding='unicode')
+    return mj.MjModel.from_xml_string(xml, assets=assets)
+
+
 class Scene:
     def __init__(self, scene='scene'):
         if scene not in ('scene', 'calibrated', 'refined'):
             raise ValueError(f'Unknown scene: {scene}')
-        self.m=mj.MjModel.from_xml_path(str(ROOT/f'{scene}.xml'))
+        self.m=load_model(ET.parse(ROOT / f'{scene}.xml'))
         self.d=mj.MjData(self.m)
         self.renderer=None
         self.reset()

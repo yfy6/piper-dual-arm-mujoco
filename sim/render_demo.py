@@ -4,7 +4,7 @@ import xml.etree.ElementTree as ET
 
 import numpy as np
 
-from sim import ROOT, mj
+from sim import ROOT, load_model, mj
 
 DOCS = ROOT.parent / 'docs'
 
@@ -36,9 +36,7 @@ def presentation_model():
         xyaxes=' '.join(map(str, np.r_[x, np.cross(z, x)])),
         fovy=str(np.rad2deg(2 * np.arctan(1.45 / 6.4 * 9 / 16))),
     )
-    tree.find('compiler').set('meshdir', str(ROOT / 'meshes'))
-    asset.find("texture[@name='weave']").set('file', str(ROOT / 'cloth.png'))
-    return mj.MjModel.from_xml_string(ET.tostring(tree.getroot(), encoding='unicode'))
+    return load_model(tree)
 
 
 def main():
